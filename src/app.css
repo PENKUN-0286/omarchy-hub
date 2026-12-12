@@ -1,0 +1,84 @@
+/* Colors come from the active Omarchy theme (see applyTheme). Fallbacks are Tokyo Night-ish.
+   Layout follows the macOS System Settings pattern: icon sidebar, large title, inset grouped lists. */
+:root {
+  --bg: #1a1b26;
+  --bg-dark: #16161e;
+  --bg-light: #24283b;
+  --fg: #c0caf5;
+  --muted: #565f89;
+  --accent: #7aa2f7;
+  --red: #f7768e;
+  --green: #9ece6a;
+  --yellow: #e0af68;
+  --cyan: #7dcfff;
+  --magenta: #bb9af7;
+  /* Readable secondary text: --muted comes from the theme and is too dim for text (about 2.4:1). */
+  --text-muted: color-mix(in srgb, var(--fg) 70%, var(--bg));
+  --line: color-mix(in srgb, var(--fg) 12%, transparent);
+  --fill: color-mix(in srgb, var(--fg) 9%, transparent);
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body, #app { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--fg); }
+button, input, select, textarea {
+  font: inherit; color: inherit; background: var(--fill);
+  border: 1px solid transparent; border-radius: 8px; padding: 5px 12px;
+}
+input, select, textarea { border-color: var(--line); background: var(--bg-dark); }
+select { padding-right: 8px; }
+button { cursor: pointer; }
+button:hover { background: color-mix(in srgb, var(--fg) 15%, transparent); }
+button:disabled { opacity: 0.5; cursor: default; }
+button.primary { background: var(--accent); color: var(--bg-dark); font-weight: 600; }
+button.primary:hover { background: color-mix(in srgb, var(--accent) 85%, var(--fg)); }
+button.danger { color: var(--red); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1 { font-size: 1.7rem; font-weight: 700; margin: 0 0 6px; letter-spacing: -0.01em; }
+h2 { font-size: 12px; font-weight: 600; color: var(--text-muted); margin: 24px 14px 6px; }
+.muted { color: var(--text-muted); }
+a { color: var(--accent); }
+code { font-size: 0.92em; }
+kbd { background: var(--fill); border-radius: 4px; padding: 0 5px; }
+
+/* Inset grouped list: a rounded surface whose rows are divided by hairlines. */
+.card, .group { background: var(--bg-light); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 10px 0; }
+.group { padding: 0; overflow: hidden; }
+.group > .row { display: flex; align-items: center; gap: 16px; padding: 10px 16px; min-height: 44px; }
+.group > .row + .row { border-top: 1px solid var(--line); }
+.row .grow { flex: 1; min-width: 0; }
+.row .sub { display: block; color: var(--text-muted); font-size: 12px; }
+pre { background: var(--bg-dark); padding: 12px; border-radius: 8px; overflow: auto; font-size: 12px; margin: 8px 0; }
+
+/* Switch: every checkbox is a macOS-style toggle. */
+input[type='checkbox'] {
+  appearance: none; -webkit-appearance: none; flex: none;
+  width: 36px; height: 21px; padding: 0; border-radius: 999px; position: relative;
+  background: color-mix(in srgb, var(--fg) 22%, transparent); border: 0; cursor: pointer; transition: background 0.15s;
+}
+input[type='checkbox']::after {
+  content: ''; position: absolute; top: 2px; left: 2px; width: 17px; height: 17px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 2px #0005; transition: transform 0.15s;
+}
+input[type='checkbox']:checked { background: var(--green); }
+input[type='checkbox']:checked::after { transform: translateX(15px); }
+input[type='checkbox']:disabled { opacity: 0.45; cursor: default; }
+
+/* Native number spinners ignore the theme (white boxes in light themes); arrow keys still work. */
+input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
+input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+p + .group, p + .card { margin-top: 14px; }
+
+/* Dark themes: theme colors are muted, so white-on-color tiles look dull and uneven. Tint the tile
+   with the color instead and draw the glyph in the color itself; contrast is the same for every theme. */
+:root[data-mode='dark'] {
+  --line: color-mix(in srgb, var(--fg) 14%, transparent);
+  --fill: color-mix(in srgb, var(--fg) 11%, transparent);
+}
+:root[data-mode='dark'] .ico { background: color-mix(in srgb, var(--c) 22%, var(--bg-dark)); color: var(--c); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 35%, transparent); }
+:root[data-mode='dark'] .card, :root[data-mode='dark'] .group { box-shadow: 0 1px 0 color-mix(in srgb, var(--fg) 5%, transparent) inset; }
+:root[data-mode='dark'] nav button.nav.active .ico { background: color-mix(in srgb, var(--bg-dark) 30%, transparent); color: var(--bg-dark); box-shadow: none; }
+:root[data-mode='dark'] input[type='checkbox']:checked { background: color-mix(in srgb, var(--green) 85%, var(--fg)); }

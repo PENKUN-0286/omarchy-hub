@@ -1,0 +1,37 @@
+{
+  "bar": {
+    "background": "none",
+    "futureBarKey": {
+      "nested": [
+        1,
+        2,
+        3
+      ]
+    },
+    "layout": {
+      "center": [],
+      "left": [
+        {
+          "id": "omarchy.menu"
+        }
+      ],
+      "right": [
+        {
+          "id": "omarchy.power",
+          "showPercentage": false
+        }
+      ]
+    },
+    "position": "top"
+  },
+  "dock": {
+    "visibility": "hidden"
+  },
+  "idle": {
+    "lock": 300,
+    "screensaver": 150
+  },
+  "plugins": [],
+  "unknownTopLevel": "keep me",
+  "version": 1
+}

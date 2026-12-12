@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Omarchy Hub
+Comment=Settings hub for Omarchy
+Exec=omarchy-hub
+Icon=omarchy-hub
+Terminal=false
+Categories=Settings;
+Keywords=omarchy;settings;theme;bar;keybindings;
+StartupWMClass=omarchy-hub
