@@ -10,7 +10,7 @@ depends=('omarchy' 'webkit2gtk-4.1' 'gtk3')
 makedepends=('rust' 'cargo' 'nodejs' 'npm')
 options=('!lto')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('9dfe0fdb7d5bb81df1008b8a64363c1acc3a59a893cf26472bd9bf16d146a16d')
 
 build() {
   cd "$pkgname-$pkgver"
