@@ -4,6 +4,12 @@ Omarchy 4 の設定を1つのウィンドウにまとめるアプリです。mac
 
 > **注意** 対象は Omarchy 4（Quattro）のみです。非公式のアプリで、Omarchy 3.x 以前には対応しません。
 
+| ダーク（Tokyo Night） | ライト（Catppuccin Latte） |
+|---|---|
+| ![ダーク](docs/screenshots/dark.png) | ![ライト](docs/screenshots/light.png) |
+
+色は Omarchy のテーマ（`colors.toml`）から取るので、テーマを替えると画面もそれに合わせて変わります。
+
 ## 方針
 
 Omarchy が持っているネイティブのパネル（ネットワーク、Bluetooth、サウンド、ディスプレイ、電源）は作り直さず、そのまま開きます。足りない部分、つまり設定ファイルを編集するものだけを、このアプリが担当します。
@@ -65,6 +71,10 @@ cargo test               # Rust のテスト（crates/core）
 - `src` Svelte 5 + TypeScript の画面
 - `packaging` PKGBUILD、`.desktop`、アイコン
 - `SPEC.md` 仕様と確認結果、`docs/omarchy4-findings.md` 実機での調査メモ
+
+## AUR 用 PKGBUILD
+
+`packaging/aur/PKGBUILD` は、GitHub のリリース tarball からビルドする版です。`packaging/PKGBUILD` は、手元のチェックアウトからビルドする版です。
 
 ## ライセンス
 

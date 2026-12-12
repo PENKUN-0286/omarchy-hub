@@ -1,0 +1,35 @@
+# Maintainer: PENKUN-0286 <https://github.com/PENKUN-0286>
+pkgname=omarchy-hub
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Settings hub for Omarchy 4: menu bar, themes, keybindings and more, with diffs and undo'
+arch=('x86_64')
+url='https://github.com/PENKUN-0286/omarchy-hub'
+license=('MIT')
+depends=('omarchy' 'webkit2gtk-4.1' 'gtk3')
+makedepends=('rust' 'cargo' 'nodejs' 'npm')
+options=('!lto')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+  cd "$pkgname-$pkgver"
+  npm ci --no-audit --no-fund
+  npm run build
+  cargo build --release --locked -p omarchy-hub --features custom-protocol
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  cargo test --release --locked
+  npm test
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm755 target/release/omarchy-hub "$pkgdir/usr/bin/omarchy-hub"
+  install -Dm644 packaging/omarchy-hub.desktop "$pkgdir/usr/share/applications/omarchy-hub.desktop"
+  install -Dm644 src-tauri/icons/icon.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/omarchy-hub.png"
+  install -Dm644 packaging/omarchy-hub.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/omarchy-hub.svg"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
