@@ -117,6 +117,11 @@ fn profile_apply(hub: tauri::State<Hub>, text: String, overwrite: bool) -> CmdRe
 }
 
 #[tauri::command]
+fn set_lang(code: String) {
+    omarchy_hub_core::lang::set(&code);
+}
+
+#[tauri::command]
 fn update_status() -> UpdateStatus {
     update::status()
 }
@@ -444,7 +449,7 @@ fn main() {
         .manage(hub)
         .invoke_handler(tauri::generate_handler![
             app_status, shell_get, shell_plan, shell_apply, history_list, history_restore,
-            adopt_external, panel_open, panel_status, plugins_list, plugin_set_enabled, defaults_list, default_set, appearance_get, appearance_plan, appearance_apply, appearance_adopt, keybinds_get, keybinds_plan, keybinds_apply, keybinds_adopt, hypr_file_read, update_status, update_launch, update_channel, update_log, menu_get, menu_plan, menu_apply, menu_adopt, menu_hub_entry, profiles_list, profile_export, profile_save, profile_read, profile_delete, profile_plan, profile_apply, profile_adopt, bar_set_background, bar_use, source_open, themes_list, theme_get, theme_plan, theme_apply, theme_adopt, theme_clone, theme_create, theme_activate, theme_refresh, theme_colors
+            adopt_external, panel_open, panel_status, plugins_list, plugin_set_enabled, defaults_list, default_set, appearance_get, appearance_plan, appearance_apply, appearance_adopt, keybinds_get, keybinds_plan, keybinds_apply, keybinds_adopt, hypr_file_read, set_lang, update_status, update_launch, update_channel, update_log, menu_get, menu_plan, menu_apply, menu_adopt, menu_hub_entry, profiles_list, profile_export, profile_save, profile_read, profile_delete, profile_plan, profile_apply, profile_adopt, bar_set_background, bar_use, source_open, themes_list, theme_get, theme_plan, theme_apply, theme_adopt, theme_clone, theme_create, theme_activate, theme_refresh, theme_colors
         ])
         .run(tauri::generate_context!())
         .expect("error while running omarchy-hub");

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../i18n.svelte';
   import { backend, type AppearanceEdits, type AppearanceField } from '../backend';
   import ChangePanel from '../components/ChangePanel.svelte';
 
@@ -24,15 +25,15 @@
   });
 </script>
 
-<h1>外観</h1>
-<p class="muted">テーマの上に重ねる上書きです（<code>~/.config/omarchy/shell.toml</code>）。変えた項目だけが書き込まれ、すぐ反映されます。テーマを切り替えても残ります。</p>
+<h1>{t('外観')}</h1>
+<p class="muted">{t('テーマの上に重ねる上書きです（~/.config/omarchy/shell.toml）。変えた項目だけが書き込まれ、すぐ反映されます。テーマを切り替えても残ります。')}</p>
 
 <div class="group">
   {#each fields as f (f.id)}
     <div class="row">
-      <label class="grow" for={`a-${f.id}`}>{f.label}{#if f.overridden}<span class="tag">上書き中</span>{/if}</label>
+      <label class="grow" for={`a-${f.id}`}>{t(f.label)}{#if f.overridden}<span class="tag">{t('上書き中')}</span>{/if}</label>
       {#if f.overridden}
-        <label class="muted reset"><input type="checkbox" bind:checked={reset[f.id]} /> 既定に戻す</label>
+        <label class="muted reset"><input type="checkbox" bind:checked={reset[f.id]} /> {t('既定に戻す')}</label>
       {/if}
       {#if f.kind === 'bool'}
         <input id={`a-${f.id}`} type="checkbox" disabled={reset[f.id]} checked={values[f.id] === 'true'} onchange={(e) => (values[f.id] = (e.currentTarget as HTMLInputElement).checked ? 'true' : 'false')} />

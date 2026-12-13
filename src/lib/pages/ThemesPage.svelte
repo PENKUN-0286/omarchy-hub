@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../i18n.svelte';
   import ThemeFromImage from '../components/ThemeFromImage.svelte';
   import SourceLink from '../components/SourceLink.svelte';
   import { tick } from 'svelte';
@@ -49,7 +50,7 @@
     error = null; message = ''; busy = true;
     try {
       await backend.themeClone(selected, cloneName.trim());
-      message = `${cloneName.trim()} を作成しました（壁紙は複製されません）`;
+      message = t('{name} を作成しました（壁紙は複製されません）', { name: cloneName.trim() });
       await loadList(cloneName.trim());
     } catch (e) { error = asCmdError(e); } finally { busy = false; }
   }
@@ -57,33 +58,33 @@
     error = null; message = ''; busy = true;
     try {
       await backend.themeActivate(selected);
-      message = `${selected} を適用しました`;
+      message = t('{name} を適用しました', { name: selected });
       await loadList(selected);
     } catch (e) { error = asCmdError(e); } finally { busy = false; }
   }
   async function refresh() {
     error = null; message = ''; busy = true;
-    try { await backend.themeRefresh(); message = '現在のテーマを再生成しました'; }
+    try { await backend.themeRefresh(); message = t('現在のテーマを再生成しました'); }
     catch (e) { error = asCmdError(e); } finally { busy = false; }
   }
   async function applied() { await loadList(selected); await tick(); }
 </script>
 
-<h1>テーマ</h1>
-<p class="muted">組み込みテーマは読み取り専用です。色を変えるには、まず複製（<code>~/.config/omarchy/themes/</code>）してから編集します。</p>
+<h1>{t('テーマ')}</h1>
+<p class="muted">{t('組み込みテーマは読み取り専用です。色を変えるには、まず複製（~/.config/omarchy/themes/）してから編集します。')}</p>
 
 <div class="card tools">
-  <label>テーマ
+  <label>{t('テーマ')}
     <select value={selected} onchange={(e) => select((e.currentTarget as HTMLSelectElement).value)}>
-      {#each themes as t}
-        <option value={t.name}>{t.name}{t.source === 'user' ? '（ユーザー）' : ''}{t.name === current ? ' ★' : ''}</option>
+      {#each themes as th}
+        <option value={th.name}>{th.name}{th.source === 'user' ? t('（ユーザー）') : ''}{th.name === current ? ' ★' : ''}</option>
       {/each}
     </select>
   </label>
   {#if view}
-    <span class="muted">{view.mode === 'light' ? 'ライト' : 'ダーク'} / {view.source === 'user' ? 'ユーザー' : '組み込み'}{selected === current ? ' / 使用中' : ''}</span>
-    <button onclick={activate} disabled={busy || selected === current}>このテーマを適用</button>
-    <SourceLink source={`theme:${selected}`} label="colors.toml を開く" />
+    <span class="muted">{view.mode === 'light' ? t('ライト') : t('ダーク')} / {view.source === 'user' ? t('ユーザー') : t('組み込み')}{selected === current ? ' / ' + t('使用中') : ''}</span>
+    <button onclick={activate} disabled={busy || selected === current}>{t('このテーマを適用')}</button>
+    <SourceLink source={`theme:${selected}`} label={t('colors.toml を開く')} />
   {/if}
 </div>
 
@@ -93,19 +94,19 @@
 {#if view}
   {#if !isUser}
     <div class="card">
-      <label>複製して編集する名前
+      <label>{t('複製して編集する名前')}
         <input bind:value={cloneName} placeholder="my-theme" />
       </label>
-      <button class="primary" onclick={doClone} disabled={busy || !cloneName.trim()}>複製</button>
-      <span class="muted">小文字・数字・ハイフンのみ</span>
+      <button class="primary" onclick={doClone} disabled={busy || !cloneName.trim()}>{t('複製')}</button>
+      <span class="muted">{t('小文字・数字・ハイフンのみ')}</span>
     </div>
   {/if}
 
   <div class="card">
-    <label>モード
+    <label>{t('モード')}
       <select bind:value={mode} disabled={!isUser}>
-        <option value="dark">ダーク</option>
-        <option value="light">ライト</option>
+        <option value="dark">{t('ダーク')}</option>
+        <option value="light">{t('ライト')}</option>
       </select>
     </label>
     <div class="grid">
@@ -113,20 +114,20 @@
         <div class="swatch" class:bad={invalid.includes(key)}>
           <input
             type="color"
-            aria-label={`${key} の色`}
+            aria-label={t('{key} の色', { key })}
             value={isHex(colors[key] ?? '') ? colors[key] : '#000000'}
             disabled={!isUser}
             oninput={(e) => setColor(key, (e.currentTarget as HTMLInputElement).value)}
           />
           <span class="key">{key}</span>
-          <input class="hex" aria-label={`${key} の16進値`} value={colors[key]} readonly={!isUser} oninput={(e) => setColor(key, (e.currentTarget as HTMLInputElement).value)} />
+          <input class="hex" aria-label={t('{key} の16進値', { key })} value={colors[key]} readonly={!isUser} oninput={(e) => setColor(key, (e.currentTarget as HTMLInputElement).value)} />
         </div>
       {/each}
     </div>
   </div>
 
   {#if isUser}
-    {#if invalid.length}<p role="alert" style="color: var(--red)">#rrggbb の形式で入力してください: {invalid.join(', ')}</p>{/if}
+    {#if invalid.length}<p role="alert" style="color: var(--red)">{t('#rrggbb の形式で入力してください')}: {invalid.join(', ')}</p>{/if}
     {#key selected + ':' + (view?.colors.length ?? 0)}
       <ChangePanel
         onapplied={applied}
@@ -137,14 +138,14 @@
     {/key}
     {#if selected === current}
       <div class="card">
-        <p class="muted">使用中のテーマを保存したあとは、再生成すると各アプリに反映されます。</p>
-        <button onclick={refresh} disabled={busy}>現在のテーマを再生成</button>
+        <p class="muted">{t('使用中のテーマを保存したあとは、再生成すると各アプリに反映されます。')}</p>
+        <button onclick={refresh} disabled={busy}>{t('現在のテーマを再生成')}</button>
       </div>
     {/if}
   {/if}
 {/if}
 
-<ThemeFromImage oncreated={(n) => { message = `${n} を作成しました。上の一覧から選んで適用できます`; loadList(n); }} />
+<ThemeFromImage oncreated={(n) => { message = t('{name} を作成しました。上の一覧から選んで適用できます', { name: n }); loadList(n); }} />
 
 <style>
   .tools { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }

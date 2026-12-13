@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../i18n.svelte';
   const lineKind = (l: string) => (l.startsWith('+++') || l.startsWith('---') ? 'meta' : l.startsWith('@@') ? 'hunk' : l.startsWith('+') ? 'add' : l.startsWith('-') ? 'del' : '');
   // Shared "review the diff, then apply" flow. Nothing is written until Apply is pressed.
   import { tick } from 'svelte';
@@ -36,7 +37,7 @@
     error = null;
     try {
       const id = await (applyFn ? applyFn(overwrite) : backend.shellApply(edits, overwrite));
-      done = id ? `適用しました（履歴: ${id}）` : '変更はありません';
+      done = id ? t('適用しました（履歴: {id}）', { id }) : t('変更はありません');
       diff = null;
       onapplied();
       await tick();
@@ -51,25 +52,25 @@
 </script>
 
 <div class="card">
-  <button bind:this={reviewBtn} onclick={review}>変更を確認</button>
+  <button bind:this={reviewBtn} onclick={review}>{t('変更を確認')}</button>
 
   {#if diff !== null}
     {#if noop}
-      <p class="muted">変更はありません。</p>
+      <p class="muted">{t('変更はありません。')}</p>
     {:else}
-      <pre aria-label="差分">{#each diff.replace(/\n$/, '').split('\n') as line}<span class="ln {lineKind(line)}">{line}
+      <pre aria-label={t('差分')}>{#each diff.replace(/\n$/, '').split('\n') as line}<span class="ln {lineKind(line)}">{line}
 </span>{/each}</pre>
-      <button bind:this={applyBtn} class="primary" onclick={() => apply(false)}>適用</button>
-      <button onclick={async () => { diff = null; await tick(); reviewBtn?.focus(); }}>キャンセル</button>
+      <button bind:this={applyBtn} class="primary" onclick={() => apply(false)}>{t('適用')}</button>
+      <button onclick={async () => { diff = null; await tick(); reviewBtn?.focus(); }}>{t('キャンセル')}</button>
     {/if}
   {/if}
 
   {#if error?.code === 'drift'}
     <div role="alert">
-      <p>設定ファイルが本アプリの外で編集されています。</p>
-      <button onclick={adoptAndReview}>外部の変更を取り込む</button>
-      <button class="danger" onclick={() => apply(true)}>上書き</button>
-      <button onclick={() => (error = null)}>キャンセル</button>
+      <p>{t('設定ファイルが本アプリの外で編集されています。')}</p>
+      <button onclick={adoptAndReview}>{t('外部の変更を取り込む')}</button>
+      <button class="danger" onclick={() => apply(true)}>{t('上書き')}</button>
+      <button onclick={() => (error = null)}>{t('キャンセル')}</button>
     </div>
   {:else if error}
     <p role="alert" style="color: var(--red)">{error.message}</p>

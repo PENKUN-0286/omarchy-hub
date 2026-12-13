@@ -1,13 +1,14 @@
 <script lang="ts">
+  import { t } from '../i18n.svelte';
   import { asCmdError, backend } from '../backend';
   import SourceLink from '../components/SourceLink.svelte';
 
   const FILES = [
-    { name: 'input', label: '入力 (input.lua)' },
-    { name: 'looknfeel', label: '見た目 (looknfeel.lua)' },
-    { name: 'bindings', label: 'キーバインド (bindings.lua)' },
-    { name: 'monitors', label: 'モニター (monitors.lua)' },
-    { name: 'autostart', label: '自動起動 (autostart.lua)' }
+    { name: 'input', label: t('入力 (input.lua)') },
+    { name: 'looknfeel', label: t('見た目 (looknfeel.lua)') },
+    { name: 'bindings', label: t('キーバインド (bindings.lua)') },
+    { name: 'monitors', label: t('モニター (monitors.lua)') },
+    { name: 'autostart', label: t('自動起動 (autostart.lua)') }
   ];
   let name = $state('input');
   let text = $state('');
@@ -23,23 +24,23 @@
   const active = $derived(lines.filter((l) => l.trim() && !l.trim().startsWith('--')).length);
 </script>
 
-<h1>入力・見た目（Hyprland）</h1>
-<p class="muted">これらは手で書く Lua ファイルなので、本アプリでは編集せず内容の表示だけを行います。変更はエディタで行ってください（保存すると Hyprland が自動で読み直します）。</p>
+<h1>{t('入力・見た目（Hyprland）')}</h1>
+<p class="muted">{t('これらは手で書く Lua ファイルなので、本アプリでは編集せず内容の表示だけを行います。変更はエディタで行ってください（保存すると Hyprland が自動で読み直します）。')}</p>
 
 <div class="card tools">
-  <label>ファイル
+  <label>{t('ファイル')}
     <select bind:value={name}>{#each FILES as f}<option value={f.name}>{f.label}</option>{/each}</select>
   </label>
-  <SourceLink source={`hypr:${name}`} label="エディタで開く" />
-  <span class="muted">有効な行: {active}</span>
+  <SourceLink source={`hypr:${name}`} label={t('エディタで開く')} />
+  <span class="muted">{t('有効な行: {n}', { n: active })}</span>
 </div>
 
 {#if error}<p role="alert" style="color: var(--red)">{error}</p>{/if}
 {#if text}
-  <pre class="code" aria-label={`${name}.lua の内容`}>{#each lines as l}<span class:comment={l.trim().startsWith('--')}>{l}
+  <pre class="code" aria-label={t('{name}.lua の内容', { name })}>{#each lines as l}<span class:comment={l.trim().startsWith('--')}>{l}
 </span>{/each}</pre>
 {:else if !error}
-  <p class="muted">このファイルはまだありません。</p>
+  <p class="muted">{t('このファイルはまだありません。')}</p>
 {/if}
 
 <style>

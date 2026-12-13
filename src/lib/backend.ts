@@ -44,6 +44,12 @@ export interface CmdError { code: 'drift' | 'stale' | 'writes_disabled' | 'inval
 
 const inTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 
+// Palettes for `?theme=dark|light` in the browser-only dev mock (used for screenshots).
+const MOCK_THEMES: Record<string, Record<string, string>> = {
+  dark: {"mode": "dark", "background": "#1a1b26", "darker_background": "#0e0e14", "lighter_background": "#24283b", "foreground": "#a9b1d6", "muted": "#414868", "accent": "#7aa2f7", "red": "#f7768e", "green": "#9ece6a", "yellow": "#e0af68", "cyan": "#449dab", "magenta": "#ad8ee6"},
+  light: {"mode": "light", "background": "#eff1f5", "darker_background": "#d7d8dc", "lighter_background": "#dce0e8", "foreground": "#4c4f69", "muted": "#acb0be", "accent": "#1e66f5", "red": "#d20f39", "green": "#40a02b", "yellow": "#df8e1d", "cyan": "#179299", "magenta": "#ea76cb"}
+};
+
 const mock = {
   themes: [
     { name: 'tokyo-night', source: 'builtin', mode: 'dark', colors: [['accent', '#7aa2f7'], ['background', '#1a1b26'], ['foreground', '#a9b1d6'], ['red', '#f7768e']] },
@@ -129,6 +135,7 @@ async function mockInvoke(cmd: string, args: any): Promise<any> {
     case 'profile_apply': return null;
     case 'profile_adopt': return null;
     case 'theme_create': return null;
+    case 'set_lang': return null;
     case 'update_status': return { channel: 'stable', pending: ['omarchy 4.6.0-1 -> 4.6.1-1'], upToDate: false };
     case 'update_launch': case 'update_channel': return null;
     case 'update_log': return '(mock log)';
@@ -152,7 +159,7 @@ async function mockInvoke(cmd: string, args: any): Promise<any> {
     }
     case 'theme_plan': return { diff: `--- a/colors.toml\n+++ b/colors.toml\n@@\n-accent\n+accent`, noop: false };
     case 'theme_apply': case 'theme_adopt': case 'theme_activate': case 'theme_refresh': return null;
-    case 'theme_colors': return {};
+    case 'theme_colors': return MOCK_THEMES[new URLSearchParams(location.search).get('theme') ?? ''] ?? {};
     default: throw { code: 'error', message: `unknown command ${cmd}` };
   }
 }
@@ -200,6 +207,7 @@ export const backend = {
   profileAdopt: (text: string) => call<void>('profile_adopt', { text }),
   profileApply: (text: string, overwrite: boolean) => call<string | null>('profile_apply', { text, overwrite }),
   themeCreate: (name: string, mode: string, colors: Record<string, string>) => call<string | null>('theme_create', { name, mode, colors }),
+  setLang: (code: string) => call<void>('set_lang', { code }),
   updateStatus: () => call<UpdateStatus>('update_status'),
   updateLaunch: () => call<void>('update_launch'),
   updateChannel: (channel: string) => call<void>('update_channel', { channel }),

@@ -6,6 +6,7 @@ pub mod bar;
 pub mod defaults;
 pub mod diff;
 pub mod error;
+pub mod lang;
 pub mod hub;
 pub mod panels;
 pub mod plugins;

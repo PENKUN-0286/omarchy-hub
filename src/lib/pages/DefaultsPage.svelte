@@ -1,7 +1,8 @@
 <script lang="ts">
+  import { t } from '../i18n.svelte';
   import { backend, asCmdError, type CmdError, type DefaultApp } from '../backend';
 
-  const LABELS: Record<string, string> = { browser: 'ブラウザ', editor: 'エディタ', terminal: 'ターミナル' };
+  const LABELS: Record<string, string> = { browser: t('ブラウザ'), editor: t('エディタ'), terminal: t('ターミナル') };
   let apps = $state<DefaultApp[]>([]);
   let error = $state<CmdError | null>(null);
   let announce = $state('');
@@ -15,17 +16,17 @@
     busy = true; error = null;
     try {
       await backend.defaultSet(app.kind, value);
-      announce = `${LABELS[app.kind] ?? app.kind} を ${value} にしました`;
+      announce = t('{kind} を {value} にしました', { kind: LABELS[app.kind] ?? app.kind, value });
     } catch (e) { error = asCmdError(e); }
     finally { busy = false; await load(); rev += 1; }
   }
 </script>
 
-<h1>デフォルトアプリ</h1>
-<p class="muted">選ぶとすぐ反映されます（<code>omarchy default</code> を呼び出します。XDG の既定アプリも同時に更新されます）。</p>
+<h1>{t('デフォルトアプリ')}</h1>
+<p class="muted">{t('選ぶとすぐ反映されます（omarchy default を呼び出します。XDG の既定アプリも同時に更新されます）。')}</p>
 
 {#if error}
-  <div role="alert" class="card"><p style="color: var(--red)">{error.message}</p><button onclick={() => (error = null)}>閉じる</button></div>
+  <div role="alert" class="card"><p style="color: var(--red)">{error.message}</p><button onclick={() => (error = null)}>{t('閉じる')}</button></div>
 {/if}
 
 <div class="group">

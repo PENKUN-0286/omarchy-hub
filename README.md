@@ -1,5 +1,7 @@
 # Omarchy Hub
 
+日本語 | [English](README.en.md)
+
 Omarchy 4 の設定を1つのウィンドウにまとめるアプリです。macOS のシステム設定のようなサイドバー付きの画面で、Omarchy の見た目（テーマの色）にそのまま追従します。
 
 > **注意** 対象は Omarchy 4（Quattro）のみです。非公式のアプリで、Omarchy 3.x 以前には対応しません。
@@ -39,6 +41,7 @@ Omarchy が持っているネイティブのパネル（ネットワーク、Blu
 - **プロファイル** 設定一式の書き出しと取り込み（差分を見てから適用）
 - **履歴と復元**
 - 全設定の横断検索（`Ctrl+K`）、ライト/ダーク両対応
+- **言語** 日本語と英語。サイドバー下で切り替えます（初期値はシステムの言語）
 
 ## インストール
 
@@ -63,6 +66,10 @@ cargo test               # Rust のテスト（crates/core）
 ```
 
 リリース用のバイナリは `cargo build --release -p omarchy-hub --features custom-protocol` で作ります。`custom-protocol` を付けないと、開発サーバー（localhost:1420）を読みに行くので注意してください。
+
+## 翻訳
+
+画面の文言は `src/lib/locales/en.ts` にあります。日本語の原文がキーで、値が英語です。言語を足すときは、同じ形のファイルを足して `src/lib/i18n.svelte.ts` に登録します。画面に翻訳のない文言があると `npm test` が失敗します。
 
 ## 構成
 

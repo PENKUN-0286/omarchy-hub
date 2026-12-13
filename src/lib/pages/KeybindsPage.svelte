@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../i18n.svelte';
   import { tick } from 'svelte';
   import { backend, asCmdError, type CmdError, type KeybindsManaged, type KeybindsView } from '../backend';
   import ChangePanel from '../components/ChangePanel.svelte';
@@ -38,34 +39,34 @@
   }
 </script>
 
-<h1>キーバインド</h1>
-<p class="muted">自分用のキーバインドは専用ファイル <code>~/.config/hypr/omarchy-hub.lua</code> に書き出し、<code>hyprland.lua</code> には読み込む1行だけを足します。手書きの設定は読み取り専用です。</p>
+<h1>{t('キーバインド')}</h1>
+<p class="muted">{t('自分用のキーバインドは専用ファイル ~/.config/hypr/omarchy-hub.lua に書き出し、hyprland.lua には読み込む1行だけを足します。手書きの設定は読み取り専用です。')}</p>
 
 {#if error}<div role="alert" class="card"><p style="color: var(--red)">{error.message}</p></div>{/if}
 {#if view?.managed_error}
-  <div role="alert" class="card"><p style="color: var(--red)">omarchy-hub.lua に本アプリが書いたものではない行があるため、編集できません。{view.managed_error}</p></div>
+  <div role="alert" class="card"><p style="color: var(--red)">{t('omarchy-hub.lua に本アプリが書いたものではない行があるため、編集できません。')}{view.managed_error}</p></div>
 {:else if view}
-  <h2>自分のキーバインド</h2>
+  <h2>{t('自分のキーバインド')}</h2>
   <div class="card">
     {#each managed.binds as b, i (i)}
       <div class="bind">
-        <input id={`kb-keys-${i}`} aria-label="キー" placeholder="SUPER + SHIFT + W" bind:value={b.keys} />
-        <input aria-label="説明" placeholder="説明" bind:value={b.description} />
-        <input aria-label="コマンド" placeholder="コマンド（例: omawrite）" bind:value={b.command} />
-        <button onclick={() => removeBind(i)}>削除</button>
+        <input id={`kb-keys-${i}`} aria-label={t('キー')} placeholder="SUPER + SHIFT + W" bind:value={b.keys} />
+        <input aria-label={t('説明')} placeholder={t('説明')} bind:value={b.description} />
+        <input aria-label={t('コマンド')} placeholder={t('コマンド（例: omawrite）')} bind:value={b.command} />
+        <button onclick={() => removeBind(i)}>{t('削除')}</button>
       </div>
-    {:else}<p class="muted">まだありません。同じキーの既定は置き換えられます。</p>{/each}
-    <button onclick={() => addBind()}>追加</button>
+    {:else}<p class="muted">{t('まだありません。同じキーの既定は置き換えられます。')}</p>{/each}
+    <button onclick={() => addBind()}>{t('追加')}</button>
   </div>
 
-  <h2>無効にする既定のキー</h2>
+  <h2>{t('無効にする既定のキー')}</h2>
   <div class="card">
     {#each managed.unbinds as k, i (k)}
-      <div class="bind"><code>{k}</code><button onclick={() => managed.unbinds.splice(i, 1)}>戻す</button></div>
+      <div class="bind"><code>{k}</code><button onclick={() => managed.unbinds.splice(i, 1)}>{t('戻す')}</button></div>
     {/each}
     <div class="bind">
-      <input aria-label="無効にするキー" placeholder="SUPER + SHIFT + B" bind:value={newUnbind} onkeydown={(e) => e.key === 'Enter' && addUnbind(newUnbind)} />
-      <button onclick={() => addUnbind(newUnbind)}>無効にする</button>
+      <input aria-label={t('無効にするキー')} placeholder="SUPER + SHIFT + B" bind:value={newUnbind} onkeydown={(e) => e.key === 'Enter' && addUnbind(newUnbind)} />
+      <button onclick={() => addUnbind(newUnbind)}>{t('無効にする')}</button>
     </div>
   </div>
 
@@ -79,15 +80,15 @@
     onapplied={load}
   />
 
-  <h2>現在のキーバインド</h2>
-  <label>絞り込み <input type="search" bind:value={filter} placeholder="キーまたは説明" /></label>
+  <h2>{t('現在のキーバインド')}</h2>
+  <label>{t('絞り込み')} <input type="search" bind:value={filter} placeholder={t('キーまたは説明')} /></label>
   <span class="muted">{shown.length} / {view.listing.length}</span>
   <ul class="list">
     {#each shown as l}
       <li class="row">
         <code class="k">{l.keys}</code><span class="d">{l.description}</span>
-        <button onclick={() => addBind(firstKeys(l.keys), l.description)}>置き換え</button>
-        <button onclick={() => addUnbind(firstKeys(l.keys))}>無効化</button>
+        <button onclick={() => addBind(firstKeys(l.keys), l.description)}>{t('置き換え')}</button>
+        <button onclick={() => addUnbind(firstKeys(l.keys))}>{t('無効化')}</button>
       </li>
     {/each}
   </ul>

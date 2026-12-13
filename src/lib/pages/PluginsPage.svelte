@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../i18n.svelte';
   import { backend, asCmdError, type CmdError, type PluginInfo } from '../backend';
 
   let plugins = $state<PluginInfo[]>([]);
@@ -25,7 +26,7 @@
     busy = p.id; error = null; retry = null;
     try {
       await backend.pluginSetEnabled(p.id, enabled);
-      announce = `${p.name} を${enabled ? '有効' : '無効'}にしました`;
+      announce = t(enabled ? '{name} を有効にしました' : '{name} を無効にしました', { name: p.name });
     } catch (e) {
       error = asCmdError(e);
       if (error.code === 'drift') retry = { id: p.id, enabled };
@@ -44,22 +45,22 @@
   }
 </script>
 
-<h1>プラグイン</h1>
-<p class="muted">有効/無効の切り替えは Omarchy の <code>omarchy plugin</code> で行い、変更前の設定は履歴に保存されます。追加・削除・更新は <code>omarchy plugin add / remove / update</code> を使ってください。</p>
+<h1>{t('プラグイン')}</h1>
+<p class="muted">{t('有効/無効の切り替えは Omarchy の omarchy plugin で行い、変更前の設定は履歴に保存されます。追加・削除・更新は omarchy plugin add / remove / update を使ってください。')}</p>
 
 <div class="card tools">
-  <label>検索 <input type="search" bind:value={query} placeholder="名前または ID" /></label>
-  <label>種類
-    <select bind:value={kind}>{#each kinds as k}<option value={k}>{k === 'all' ? 'すべて' : k}</option>{/each}</select>
+  <label>{t('検索')} <input type="search" bind:value={query} placeholder={t('名前または ID')} /></label>
+  <label>{t('種類')}
+    <select bind:value={kind}>{#each kinds as k}<option value={k}>{k === 'all' ? t('すべて') : k}</option>{/each}</select>
   </label>
   <span class="muted">{shown.length} / {plugins.length}</span>
 </div>
 
 {#if error}
   <div role="alert" class="card">
-    <p style="color: var(--red)">{error.code === 'drift' ? '設定ファイルが本アプリの外で編集されています。' : error.message}</p>
-    {#if retry}<button onclick={adoptAndRetry}>外部の変更を取り込んで続ける</button>{/if}
-    <button onclick={() => { error = null; retry = null; }}>閉じる</button>
+    <p style="color: var(--red)">{error.code === 'drift' ? t('設定ファイルが本アプリの外で編集されています。') : error.message}</p>
+    {#if retry}<button onclick={adoptAndRetry}>{t('外部の変更を取り込んで続ける')}</button>{/if}
+    <button onclick={() => { error = null; retry = null; }}>{t('閉じる')}</button>
   </div>
 {/if}
 
@@ -72,7 +73,7 @@
           checked={p.enabled}
           disabled={busy !== null || (p.enabled && !p.canDisable)}
           onchange={(e) => toggle(p, (e.currentTarget as HTMLInputElement).checked)}
-          aria-label={`${p.name} を有効にする`}
+          aria-label={t('{name} を有効にする', { name: p.name })}
         />
       </label>
       <div class="info">
@@ -80,14 +81,14 @@
         <span class="muted id">{p.id}</span>
         <span class="tags">
           {#each p.kinds as k}<span class="tag">{k}</span>{/each}
-          {#if !p.firstParty}<span class="tag">ユーザー</span>{/if}
-          {#if p.clonedFrom}<span class="tag">複製: {p.clonedFrom}</span>{/if}
-          {#if !p.canDisable}<span class="tag">無効化不可</span>{/if}
+          {#if !p.firstParty}<span class="tag">{t('ユーザー')}</span>{/if}
+          {#if p.clonedFrom}<span class="tag">{t('複製元')}: {p.clonedFrom}</span>{/if}
+          {#if !p.canDisable}<span class="tag">{t('無効化不可')}</span>{/if}
         </span>
       </div>
     </li>
   {:else}
-    <li class="muted">該当するプラグインはありません。</li>
+    <li class="muted">{t('該当するプラグインはありません。')}</li>
   {/each}
 </ul>
 <div class="sr-only" role="status" aria-live="polite">{announce}</div>

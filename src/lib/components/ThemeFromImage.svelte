@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../i18n.svelte';
   import { asCmdError, backend } from '../backend';
   import { paletteFromPixels, type Palette } from '../palette';
 
@@ -24,7 +25,7 @@
       pixels = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
       if (!name) name = file.name.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
       build();
-    } catch (err) { failed = true; message = `画像を読み込めませんでした: ${err instanceof Error ? err.message : err}`; }
+    } catch (err) { failed = true; message = t('画像を読み込めませんでした: {e}', { e: err instanceof Error ? err.message : String(err) }); }
   }
   function build() {
     if (!pixels) return;
@@ -33,24 +34,24 @@
   async function create() {
     if (!palette) return;
     message = ''; failed = false;
-    try { await backend.themeCreate(name.trim(), mode, palette); oncreated(name.trim()); message = `${name.trim()} を作成しました`; }
+    try { await backend.themeCreate(name.trim(), mode, palette); oncreated(name.trim()); message = t('{name} を作成しました', { name: name.trim() }); }
     catch (e) { failed = true; message = asCmdError(e).message; }
   }
 </script>
 
-<h2>画像からテーマを作る</h2>
+<h2>{t('画像からテーマを作る')}</h2>
 <div class="card">
-  <p class="muted">画像の主な色から配色を作ります（壁紙は含まれません）。作成後は一覧から選んで色を微調整し、適用できます。</p>
-  <label>画像 <input type="file" accept="image/*" onchange={pick} /></label>
-  <label>モード
-    <select bind:value={mode} onchange={build}><option value="dark">ダーク</option><option value="light">ライト</option></select>
+  <p class="muted">{t('画像の主な色から配色を作ります（壁紙は含まれません）。作成後は一覧から選んで色を微調整し、適用できます。')}</p>
+  <label>{t('画像')} <input type="file" accept="image/*" onchange={pick} /></label>
+  <label>{t('モード')}
+    <select bind:value={mode} onchange={build}><option value="dark">{t('ダーク')}</option><option value="light">{t('ライト')}</option></select>
   </label>
-  <label>名前 <input bind:value={name} placeholder="my-photo-theme" /></label>
+  <label>{t('名前')} <input bind:value={name} placeholder="my-photo-theme" /></label>
   {#if palette}
-    <div class="sw" role="img" aria-label="作られた配色の見本">
+    <div class="sw" role="img" aria-label={t('作られた配色の見本')}>
       {#each Object.entries(palette) as [k, v]}<span title={`${k} ${v}`} style:background={v}></span>{/each}
     </div>
-    <button class="primary" onclick={create} disabled={!name.trim()}>テーマを作成</button>
+    <button class="primary" onclick={create} disabled={!name.trim()}>{t('テーマを作成')}</button>
   {/if}
   {#if message}<p role="status" style:color={failed ? 'var(--red)' : undefined}>{message}</p>{/if}
 </div>

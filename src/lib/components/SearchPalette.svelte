@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../i18n.svelte';
   import { searchPages, type PageId } from '../pages';
 
   let { onselect, onclose }: { onselect: (id: PageId) => void; onclose: () => void } = $props();
@@ -18,15 +19,15 @@
 </script>
 
 <div class="backdrop" role="presentation" onclick={onclose}>
-  <div class="palette" role="dialog" aria-label="設定を検索" tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={onkey}>
-    <input use:focus bind:value={query} oninput={() => (index = 0)} placeholder="設定を検索…" aria-label="検索" />
+  <div class="palette" role="dialog" aria-label={t('設定を検索')} tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={onkey}>
+    <input use:focus bind:value={query} oninput={() => (index = 0)} placeholder={t('設定を検索…')} aria-label={t('検索')} />
     <ul role="listbox">
       {#each results as r, i}
         <li role="option" aria-selected={i === index}>
-          <button class:active={i === index} onclick={() => onselect(r.id)}>{r.title}</button>
+          <button class:active={i === index} onclick={() => onselect(r.id)}>{t(r.title)}</button>
         </li>
       {:else}
-        <li class="muted" style="padding: 8px">見つかりません</li>
+        <li class="muted" style="padding: 8px">{t('見つかりません')}</li>
       {/each}
     </ul>
   </div>

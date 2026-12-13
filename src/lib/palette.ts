@@ -1,3 +1,4 @@
+import { t } from './i18n.svelte';
 // Turns the dominant colors of an image into a full Omarchy colors.toml palette.
 // Deterministic: the same pixels always give the same theme.
 
@@ -68,7 +69,7 @@ const HUES: Record<string, number> = { red: 355, orange: 25, yellow: 48, green: 
 
 export function buildPalette(colors: { color: RGB; weight: number }[], mode: 'dark' | 'light'): Palette {
   const hsl = colors.map((c) => ({ ...c, hsl: rgbToHsl(c.color) }));
-  if (!hsl.length) throw new Error('画像から色を取り出せませんでした');
+  if (!hsl.length) throw new Error(t('画像から色を取り出せませんでした'));
   // Accent: the most colorful cluster that is not near black or white, weighted by how much of the image it fills.
   const vivid = hsl
     .filter((c) => c.hsl[2] > 0.2 && c.hsl[2] < 0.85)

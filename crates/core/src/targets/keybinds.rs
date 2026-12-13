@@ -218,6 +218,14 @@ pub fn listing() -> std::result::Result<Vec<Listed>, String> {
     Ok(parse_listing(&String::from_utf8_lossy(&out.stdout)))
 }
 
+fn replaces_message(english: bool, keys: &str, description: &str) -> String {
+    if english {
+        format!("{keys} replaces the default \"{description}\"")
+    } else {
+        format!("{keys} は既定の「{description}」を置き換えます")
+    }
+}
+
 /// Warnings for keys that already do something else. `saved` are the hub's own current
 /// bindings, which are not conflicts with themselves.
 pub fn conflicts(existing: &[Listed], saved: &Managed, wanted: &Managed) -> Vec<String> {
@@ -230,7 +238,7 @@ pub fn conflicts(existing: &[Listed], saved: &Managed, wanted: &Managed) -> Vec<
         }
         for e in existing {
             if e.keys.split(" / ").filter_map(normalize).any(|x| x == n) {
-                out.push(format!("{} は既定の「{}」を置き換えます", b.keys, e.description));
+                out.push(replaces_message(crate::lang::is_en(), &b.keys, &e.description));
             }
         }
     }
@@ -299,5 +307,11 @@ mod tests {
         assert_eq!(c.len(), 2);
         // Our own saved bindings are not conflicts with themselves.
         assert!(conflicts(&l, &w, &w).is_empty());
+    }
+
+    #[test]
+    fn conflict_warning_follows_the_interface_language() {
+        assert!(replaces_message(true, "SUPER + W", "Close").contains("replaces the default"));
+        assert!(replaces_message(false, "SUPER + W", "Close").contains("置き換えます"));
     }
 }

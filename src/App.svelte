@@ -1,6 +1,8 @@
 <script lang="ts">
+  import { t } from './lib/i18n.svelte';
   import { tick } from 'svelte';
   import { backend, type AppStatus } from './lib/backend';
+  import { i18n } from './lib/i18n.svelte';
   import { PAGES, ICONS, type PageId } from './lib/pages';
   import { applyTheme } from './lib/theme';
   import SearchPalette from './lib/components/SearchPalette.svelte';
@@ -22,6 +24,8 @@
   let searching = $state(false);
   let status = $state<AppStatus | null>(null);
 
+  $effect(() => { backend.setLang(i18n.lang).catch(() => {}); });
+
   $effect(() => {
     backend.appStatus().then((s) => (status = s));
     backend.themeColors().then(applyTheme);
@@ -35,20 +39,20 @@
   function go(id: PageId) { page = id; searching = false; tick().then(() => mainEl?.focus()); }
 
   const groups = [
-    { key: 'hub', label: 'Omarchy パネル' },
-    { key: 'editor', label: '設定の編集' },
-    { key: 'app', label: 'アプリ' }
+    { key: 'hub', label: t('Omarchy パネル') },
+    { key: 'editor', label: t('設定の編集') },
+    { key: 'app', label: t('アプリ') }
   ] as const;
-  const hubTitle = (id: string) => PAGES.find((p) => p.id === id)?.title ?? id;
+  const hubTitle = (id: string) => t(PAGES.find((p) => p.id === id)?.title ?? id);
 </script>
 
 <svelte:window {onkeydown} />
 
 <div class="layout">
-  <nav aria-label="設定カテゴリ">
+  <nav aria-label={t('設定カテゴリ')}>
     <button class="search" onclick={() => (searching = true)}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4" /></svg>
-      <span>検索</span><kbd>Ctrl+K</kbd>
+      <span>{t('検索')}</span><kbd>Ctrl+K</kbd>
     </button>
     {#each groups as g}
       <h2>{g.label}</h2>
@@ -56,31 +60,38 @@
       {#each PAGES.filter((p) => p.group === g.key) as p}
         <button class="nav" class:active={page === p.id} aria-current={page === p.id ? 'page' : undefined} onclick={() => go(p.id)}>
           <span class="ico" style:--c={`var(--${ICONS[p.id].color === 'muted' ? 'text-muted' : ICONS[p.id].color})`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[p.id].d} /></svg></span>
-          {p.title}
+          {t(p.title)}
         </button>
       {/each}
       </div>
     {/each}
+    <label class="lang">
+      <span>{t('言語')}</span>
+      <select value={i18n.lang} onchange={(e) => i18n.set((e.currentTarget as HTMLSelectElement).value as 'ja' | 'en')}>
+        <option value="ja">日本語</option>
+        <option value="en">English</option>
+      </select>
+    </label>
   </nav>
 
   <main bind:this={mainEl} tabindex="-1"><div class="content">
     {#if status && !status.supported}
       <div role="alert" class="card" style="border: 1px solid var(--red)">
-        <strong>未対応の Omarchy です。</strong> 書き込み機能は無効です。<br />
+        <strong>{t('未対応の Omarchy です。')}</strong> {t('書き込み機能は無効です。')}<br />
         <span class="muted">{status.detail}</span>
       </div>
     {/if}
 
     {#if page === 'home'}
       <h1>Omarchy Hub</h1>
-      <p class="muted">Omarchy 4 の設定を1か所にまとめます。{#if status?.supported}（Omarchy {status.detail}）{/if}</p>
+      <p class="muted">{t('Omarchy 4 の設定を1か所にまとめます。')}{#if status?.supported}{' '}(Omarchy {status.detail}){/if}</p>
       {#each groups as g}
         <h2>{g.label}</h2>
         <div class="group">
           {#each PAGES.filter((p) => p.group === g.key && p.id !== 'home') as p}
             <button class="row homerow" onclick={() => go(p.id)}>
               <span class="ico" style:--c={`var(--${ICONS[p.id].color === 'muted' ? 'text-muted' : ICONS[p.id].color})`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[p.id].d} /></svg></span>
-              <span class="grow">{p.title}</span><span class="muted">›</span>
+              <span class="grow">{t(p.title)}</span><span class="muted">›</span>
             </button>
           {/each}
         </div>
@@ -139,4 +150,6 @@
   .homerow { width: 100%; text-align: left; border-radius: 0; background: transparent; }
   .homerow:hover { background: var(--fill); }
   kbd { color: var(--text-muted); font-size: 11px; }
+  .lang { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 18px 4px 0; color: var(--text-muted); font-size: 12px; }
+  .lang select { flex: 1; max-width: 140px; }
 </style>
